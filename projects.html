@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Projects // Alex Doty</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Syne+Mono&family=DM+Sans:wght@300;400;500&family=Syne:wght@600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg:      #0b0f1a;
+    --bg2:     #111827;
+    --bg3:     #1a2236;
+    --surface: #1e2a3a;
+    --border:  #2a3a52;
+    --accent:  #00d4aa;
+    --accent2: #4f8ef7;
+    --warn:    #f59e0b;
+    --text:    #e2e8f0;
+    --muted:   #64748b;
+    --dim:     #94a3b8;
+    --mono:    'Syne Mono', monospace;
+    --sans:    'DM Sans', sans-serif;
+    --display: 'Syne', sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.7;
+  }
+
+  a { color: inherit; text-decoration: none; }
+
+  /* NAV */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(11, 15, 26, 0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 56px;
+  }
+
+  .nav-logo { font-family: var(--mono); font-size: 0.9rem; color: var(--accent); }
+  .nav-logo span { color: var(--muted); }
+
+  .nav-links {
+    display: flex; gap: 2rem; list-style: none;
+    font-size: 0.82rem; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 500;
+  }
+
+  .nav-links a { color: var(--dim); transition: color 0.2s; }
+  .nav-links a:hover, .nav-links a.active { color: var(--accent); }
+
+  /* PAGE HEADER */
+  .page-header {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 5rem 2rem 3rem;
+  }
+
+  .page-tag {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--accent);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    display: flex; align-items: center; gap: 0.75rem;
+  }
+
+  .page-tag::before { content: ''; display: block; width: 20px; height: 1px; background: var(--accent); }
+
+  .page-header h1 {
+    font-family: var(--display);
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.75rem;
+  }
+
+  .page-header p {
+    color: var(--dim);
+    font-size: 1rem;
+    font-weight: 300;
+    max-width: 520px;
+  }
+
+  /* FILTER BAR */
+  .filter-bar {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 2rem 2rem;
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .filter-btn {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.35rem 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    background: none;
+    color: var(--muted);
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s, background 0.2s;
+  }
+
+  .filter-btn:hover, .filter-btn.active {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(0, 212, 170, 0.06);
+  }
+
+  /* PROJECT GRID */
+  .projects-grid {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 2rem 6rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1.5rem;
+  }
+
+  @media (max-width: 720px) {
+    .projects-grid { grid-template-columns: 1fr; padding: 0 1.5rem 4rem; }
+    .page-header { padding: 3rem 1.5rem 2rem; }
+    .filter-bar { padding: 0 1.5rem 1.5rem; }
+    nav { padding: 0 1rem; }
+  }
+
+  /* PROJECT CARD */
+  .project-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    transition: border-color 0.25s, transform 0.2s;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .project-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent-local, var(--accent));
+    transform: scaleX(0);
+    transition: transform 0.3s ease;
+    transform-origin: left;
+  }
+
+  .project-card:hover { border-color: var(--border-hover, var(--border)); transform: translateY(-2px); }
+  .project-card:hover::before { transform: scaleX(1); }
+
+  /* Status indicator colors */
+  .card-active   { --accent-local: var(--accent);  --border-hover: rgba(0,212,170,0.4); }
+  .card-wip      { --accent-local: var(--warn);    --border-hover: rgba(245,158,11,0.4); }
+  .card-complete { --accent-local: var(--accent2); --border-hover: rgba(79,142,247,0.4); }
+  .card-paused   { --accent-local: #64748b;         --border-hover: #3a4a62; }
+
+  .card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .card-icon {
+    font-size: 1.6rem;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+
+  .card-status {
+    font-family: var(--mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.2rem 0.6rem;
+    border-radius: 2px;
+    border: 1px solid;
+    flex-shrink: 0;
+  }
+
+  .status-active   { color: var(--accent);  border-color: rgba(0,212,170,0.4);  background: rgba(0,212,170,0.08); }
+  .status-wip      { color: var(--warn);    border-color: rgba(245,158,11,0.4); background: rgba(245,158,11,0.08); }
+  .status-complete { color: var(--accent2); border-color: rgba(79,142,247,0.4); background: rgba(79,142,247,0.08); }
+  .status-paused   { color: var(--muted);   border-color: var(--border);         background: transparent; }
+
+  .card-title {
+    font-family: var(--display);
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 0.25rem;
+  }
+
+  .card-category {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .card-desc {
+    font-size: 0.875rem;
+    color: var(--dim);
+    font-weight: 300;
+    line-height: 1.6;
+    flex: 1;
+  }
+
+  .card-stack {
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .stack-pill {
+    font-family: var(--mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    padding: 0.15rem 0.5rem;
+    border-radius: 2px;
+  }
+
+  .card-links {
+    display: flex;
+    gap: 0.75rem;
+    font-size: 0.78rem;
+    font-family: var(--mono);
+  }
+
+  .card-link {
+    color: var(--muted);
+    transition: color 0.2s;
+    letter-spacing: 0.04em;
+  }
+
+  .card-link:hover { color: var(--accent); }
+
+  /* FEATURED CARD (spans 2 cols) */
+  .project-card.featured {
+    grid-column: span 2;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 2rem;
+  }
+
+  @media (max-width: 780px) {
+    .project-card.featured { grid-column: span 1; flex-direction: column; gap: 1rem; }
+  }
+
+  .featured-left { flex: 1; display: flex; flex-direction: column; gap: 1rem; }
+  .featured-right {
+    width: 200px;
+    flex-shrink: 0;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .stat-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.78rem;
+  }
+
+  .stat-label { color: var(--muted); font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.06em; }
+  .stat-val   { color: var(--text); font-family: var(--mono); font-size: 0.78rem; }
+
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 2rem;
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--muted);
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .footer-links { display: flex; gap: 1.5rem; }
+  .footer-links a { color: var(--muted); }
+  .footer-links a:hover { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo"><span>~/</span>alexdoty<span>.dev</span></div>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="blog.html">Journal</a></li>
+    <li><a href="projects.html" class="active">Projects</a></li>
+    <li><a href="about.html">About</a></li>
+  </ul>
+</nav>
+
+<header class="page-header">
+  <div class="page-tag">Portfolio &amp; Research</div>
+  <h1>Projects</h1>
+  <p>Homelabs, security research, web builds, and tools — things I've built, documented, and broken on purpose.</p>
+</header>
+
+<div class="filter-bar">
+  <button class="filter-btn active">All</button>
+  <button class="filter-btn">Red Team</button>
+  <button class="filter-btn">Homelab</button>
+  <button class="filter-btn">Web Dev</button>
+  <button class="filter-btn">Research</button>
+  <button class="filter-btn">RF / Hardware</button>
+</div>
+
+<div class="projects-grid">
+
+  <!-- FEATURED: Homelab -->
+  <div class="project-card card-active featured">
+    <div class="featured-left">
+      <div class="card-header">
+        <div>
+          <div class="card-icon">🏗️</div>
+        </div>
+        <span class="card-status status-active">Active</span>
+      </div>
+      <div>
+        <div class="card-title">Security Homelab v2</div>
+        <div class="card-category">Homelab · Network Security</div>
+      </div>
+      <div class="card-desc">
+        A fully segmented home network range built for offensive and defensive research. Includes 4 VLANs, pfSense firewall, Security Onion monitoring stack, a Kali attacker VM, Windows victim range, and an isolated C2 server. The lab is the foundation for all other security research documented on this blog.
+      </div>
+      <div class="card-stack">
+        <span class="stack-pill">pfSense</span>
+        <span class="stack-pill">Security Onion</span>
+        <span class="stack-pill">VirtualBox</span>
+        <span class="stack-pill">VMware Fusion</span>
+        <span class="stack-pill">Kali Linux</span>
+        <span class="stack-pill">Windows Server 2022</span>
+      </div>
+      <div class="card-links">
+        <a href="post-template.html" class="card-link">→ Read the writeup</a>
+        <a href="#" class="card-link">→ Network diagram</a>
+      </div>
+    </div>
+    <div class="featured-right">
+      <div class="stat-row"><span class="stat-label">VLANs</span><span class="stat-val">4</span></div>
+      <div class="stat-row"><span class="stat-label">VMs</span><span class="stat-val">8+</span></div>
+      <div class="stat-row"><span class="stat-label">Uptime</span><span class="stat-val">~6 mo.</span></div>
+      <div class="stat-row"><span class="stat-label">C2 Stack</span><span class="stat-val">Sliver</span></div>
+      <div class="stat-row"><span class="stat-label">IDS</span><span class="stat-val">Suricata</span></div>
+    </div>
+  </div>
+
+  <!-- Sliver C2 -->
+  <div class="project-card card-wip">
+    <div class="card-header">
+      <div class="card-icon">🦁</div>
+      <span class="card-status status-wip">In Progress</span>
+    </div>
+    <div>
+      <div class="card-title">Sliver C2 Emulation Range</div>
+      <div class="card-category">Red Team · C2 Frameworks</div>
+    </div>
+    <div class="card-desc">Building out a structured adversary emulation range using Sliver C2. Comparing mTLS, HTTP, and DNS channel detection evasion. Documenting each protocol's network fingerprint against Security Onion.</div>
+    <div class="card-stack">
+      <span class="stack-pill">Sliver</span>
+      <span class="stack-pill">Wireshark</span>
+      <span class="stack-pill">Suricata</span>
+      <span class="stack-pill">Debian</span>
+    </div>
+    <div class="card-links">
+      <a href="post-template.html" class="card-link">→ Part 1: mTLS setup</a>
+    </div>
+  </div>
+
+  <!-- Flipper + SDR -->
+  <div class="project-card card-active">
+    <div class="card-header">
+      <div class="card-icon">📻</div>
+      <span class="card-status status-active">Active</span>
+    </div>
+    <div>
+      <div class="card-title">SDR + Flipper RF Lab</div>
+      <div class="card-category">RF · Hardware</div>
+    </div>
+    <div class="card-desc">Using a Flipper Zero and RTL-SDR dongle to capture and analyze sub-GHz signals, 433MHz remote protocols, and NFC/RFID cards. Research focus: understanding the actual RF stack, not TikTok demos.</div>
+    <div class="card-stack">
+      <span class="stack-pill">Flipper Zero</span>
+      <span class="stack-pill">RTL-SDR</span>
+      <span class="stack-pill">Gqrx</span>
+      <span class="stack-pill">Universal Radio Hacker</span>
+    </div>
+    <div class="card-links">
+      <a href="post-template.html" class="card-link">→ Blog post</a>
+    </div>
+  </div>
+
+  <!-- Alex Doty Swag -->
+  <div class="project-card card-wip">
+    <div class="card-header">
+      <div class="card-icon">🛍️</div>
+      <span class="card-status status-wip">In Progress</span>
+    </div>
+    <div>
+      <div class="card-title">Alex Doty Swag — Brand Site</div>
+      <div class="card-category">Web Dev · Branding</div>
+    </div>
+    <div class="card-desc">Custom HTML/CSS site for my thrifted clothing reselling brand. Hand-coded without a framework — practicing layout, typography, and e-commerce UX patterns the old fashioned way.</div>
+    <div class="card-stack">
+      <span class="stack-pill">HTML</span>
+      <span class="stack-pill">CSS</span>
+      <span class="stack-pill">JavaScript</span>
+      <span class="stack-pill">AWS S3</span>
+    </div>
+    <div class="card-links">
+      <a href="#" class="card-link">→ Live site</a>
+    </div>
+  </div>
+
+  <!-- Recording Studio -->
+  <div class="project-card card-wip">
+    <div class="card-header">
+      <div class="card-icon">🎚️</div>
+      <span class="card-status status-wip">Building</span>
+    </div>
+    <div>
+      <div class="card-title">Home Recording Studio</div>
+      <div class="card-category">Audio Production · Hardware</div>
+    </div>
+    <div class="card-desc">Building a functional home tracking and mixing room around a PreSonus Quantum 2632 and Scarlett 18i20 interface stack, with JBL LSR305 nearfield monitors. Room treatment is next.</div>
+    <div class="card-stack">
+      <span class="stack-pill">PreSonus Quantum 2632</span>
+      <span class="stack-pill">Scarlett 18i20</span>
+      <span class="stack-pill">Ableton Live 11</span>
+      <span class="stack-pill">Logic Pro</span>
+    </div>
+    <div class="card-links">
+      <a href="#" class="card-link">→ Gear notes</a>
+    </div>
+  </div>
+
+  <!-- Hacker Blog (this site) -->
+  <div class="project-card card-wip">
+    <div class="card-header">
+      <div class="card-icon">💻</div>
+      <span class="card-status status-wip">Live</span>
+    </div>
+    <div>
+      <div class="card-title">This Site (alexdoty.dev)</div>
+      <div class="card-category">Web Dev · AWS</div>
+    </div>
+    <div class="card-desc">Static site built from scratch and hosted on AWS S3 + CloudFront. No CMS, no framework — just HTML, CSS, and intentional choices. Designed to be a living documentation of projects and research.</div>
+    <div class="card-stack">
+      <span class="stack-pill">HTML / CSS</span>
+      <span class="stack-pill">AWS S3</span>
+      <span class="stack-pill">CloudFront</span>
+      <span class="stack-pill">Route 53</span>
+    </div>
+    <div class="card-links">
+      <a href="#" class="card-link">→ GitHub repo</a>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <div>alexdoty.dev &nbsp;·&nbsp; Hosted on AWS</div>
+  <div class="footer-links">
+    <a href="#">GitHub</a>
+    <a href="#">TryHackMe</a>
+    <a href="#">RSS</a>
+  </div>
+</footer>
+
+</body>
+</html>
